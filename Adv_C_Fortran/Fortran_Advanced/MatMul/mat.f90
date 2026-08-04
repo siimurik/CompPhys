@@ -6,8 +6,7 @@
 program main
     implicit none
     external :: DGEMM  ! Explicit interface for BLAS
-    double precision, parameter :: alpha = 1.0D0, beta = 0.0D0
-    integer, parameter          :: dim = 5000
+    integer, parameter          :: dim = 8000
     integer                     :: m, k, n, j
     double precision, allocatable, dimension(:,:) :: a, b, c
     double precision :: elapsed_seconds
@@ -49,7 +48,7 @@ program main
     write(*, 120) 
     write(*, 130) m, k, k, n, m, n
 120 format(/,'Computing matrix product using BLAS DGEMM subroutine')
-130 format('Matrix dimensions: A(',I0,'×',I0,') × B(',I0,'×',I0,') → C(',I0,'×',I0,')')
+130 format('Matrix dimensions: A(',I0,'x',I0,') x B(',I0,'x',I0,') = C(',I0,'x',I0,')')
     
     call system_clock(count=start_time, count_rate=rate)
 
@@ -79,13 +78,13 @@ contains
     subroutine print_matrix(matrix, title)
         implicit none
         double precision, dimension(:,:)       :: matrix
-        character(len=*), intent(in), optional :: title   
-        integer :: i, j
-        character(len=15) :: mformat = '(100(F14.6,1x))'
+        character(*), intent(in), optional :: title   
+        integer :: i, l
+        character(15) :: mformat = '(100(F14.6,1x))'
     
         if (present(title)) write(*, *) title
         do i = 1, min(5, size(matrix, 1))
-            write(*, mformat) (matrix(i, j), j = 1, min(5, size(matrix, 2)))
+            write(*, mformat) (matrix(i, l), l = 1, min(5, size(matrix, 2)))
         end do
     end subroutine print_matrix
 
@@ -93,6 +92,7 @@ contains
         implicit none
         double precision, dimension(:,:), intent(in)  :: matA, matB
         double precision, dimension(:,:), intent(out) :: matC
+        double precision, parameter :: alpha = 1.0D0, beta = 0.0D0
         integer :: rows, cols, cdim
 
         ! Get dimensions of matrices
